@@ -20,7 +20,7 @@ import 'register_rules.dart';
 /// Every piece of text the app shows.
 abstract final class S {
   static const appName = 'Librohanan';
-  static const appVersion = '1.0.0';
+  static const appVersion = '1.1.0';
   static const copyright = 'Copyright © 2026 ivercoder';
 
   // Navigation

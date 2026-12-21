@@ -22,33 +22,75 @@ import 'bisaya_localizations.dart';
 import 'home_page.dart';
 import 'strings.dart';
 
-/// Used when the platform offers no dynamic (wallpaper) color.
-const _seed = Color(0xFF2B5F8C);
+/// Used when the platform offers no system color.
+const _fallbackSeed = Color(0xFF2B5F8C);
 
-class LibrohananApp extends StatelessWidget {
+/// The system's color, if it has one: the wallpaper palette on Android 12+,
+/// or the accent color on Windows, macOS and Linux.
+Future<Color?> _systemSeed() async {
+  try {
+    if (await DynamicColorPlugin.getCorePalette() case final palette?) {
+      return Color(palette.primary.get(40));
+    }
+  } catch (_) {
+    // Not Android 12+, or no plugin (web, tests): try the accent color.
+  }
+  try {
+    return await DynamicColorPlugin.getAccentColor();
+  } catch (_) {
+    return null;
+  }
+}
+
+class LibrohananApp extends StatefulWidget {
   const LibrohananApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return DynamicColorBuilder(
-      builder: (lightDynamic, darkDynamic) {
-        // Rebuild the full set of Material 3 roles from the dynamic primary,
-        // so that every role is present whatever the platform supplied.
-        ThemeData theme(Brightness brightness, ColorScheme? dynamic) => ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: dynamic?.primary ?? _seed, brightness: brightness),
-        );
+  State<LibrohananApp> createState() => _LibrohananAppState();
+}
 
-        return MaterialApp(
-          title: S.appName,
-          debugShowCheckedModeBanner: false,
-          theme: theme(Brightness.light, lightDynamic),
-          darkTheme: theme(Brightness.dark, darkDynamic),
-          locale: bisaya,
-          supportedLocales: const [bisaya],
-          localizationsDelegates: bisayaLocalizationsDelegates,
-          home: const HomePage(),
-        );
-      },
+class _LibrohananAppState extends State<LibrohananApp> {
+  Color? _seed;
+
+  // The platform reports no event when the system color changes, so it is
+  // read again whenever the app comes back to the front: one cheap platform
+  // call, and only on a change does the app rebuild.
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _loadSeed);
+    _loadSeed();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadSeed() async {
+    final seed = await _systemSeed();
+    if (mounted && seed != _seed) setState(() => _seed = seed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Every Material 3 role is generated from the one seed color.
+    ThemeData theme(Brightness brightness) => ThemeData(
+      colorScheme: ColorScheme.fromSeed(seedColor: _seed ?? _fallbackSeed, brightness: brightness),
+    );
+
+    return MaterialApp(
+      title: S.appName,
+      debugShowCheckedModeBanner: false,
+      theme: theme(Brightness.light),
+      darkTheme: theme(Brightness.dark),
+      locale: bisaya,
+      supportedLocales: const [bisaya],
+      localizationsDelegates: bisayaLocalizationsDelegates,
+      home: const HomePage(),
     );
   }
 }

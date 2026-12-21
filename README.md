@@ -31,6 +31,6 @@ flutter run
 
 ## License
 
-Copyright © 2026 ivercoder
+Copyright © 2026 Iverson Briones
 
 Librohanan is free software: you can redistribute it and/or modify it under the terms of the [GNU Affero General Public License](LICENSE), version 3 or (at your option) any later version.

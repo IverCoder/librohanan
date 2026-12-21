@@ -1,5 +1,5 @@
 // Librohanan
-// Copyright (C) 2026 ivercoder
+// Copyright (C) 2026 Iverson Briones
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // This program is free software: you can redistribute it and/or modify it
@@ -21,7 +21,7 @@ import 'register_rules.dart';
 abstract final class S {
   static const appName = 'Librohanan';
   static const appVersion = '1.1.0';
-  static const copyright = 'Copyright © 2026 ivercoder';
+  static const copyright = 'Copyright © 2026 Iverson Briones';
 
   // Navigation
   static const navDocToPage = 'Pangitag Page';
